@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Zero Kata Game</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: linear-gradient(to right, #4facfe, #00f2fe);
+}
+
+h1 {
+    color: white;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    gap: 5px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.cell {
+    width: 100px;
+    height: 100px;
+    background: white;
+    font-size: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 10px;
+}
+
+.cell:hover {
+    background: #f1f1f1;
+}
+
+#status {
+    margin-top: 20px;
+    font-size: 20px;
+    color: white;
+}
+
+button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    border: none;
+    background: #ff5722;
+    color: white;
+    font-size: 16px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #e64a19;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Zero Kata Game 🎮</h1>
+
+<div class="board" id="board"></div>
+
+<div id="status">Player X Turn</div>
+<button onclick="restartGame()">Restart Game</button>
+
+<script>
+const board = document.getElementById("board");
+const statusText = document.getElementById("status");
+
+let currentPlayer = "X";
+let cells = [];
+let gameActive = true;
+
+for (let i = 0; i < 9; i++) {
+    const cell = document.createElement("div");
+    cell.classList.add("cell");
+    cell.addEventListener("click", () => handleClick(i));
+    board.appendChild(cell);
+    cells.push(cell);
+}
+
+function handleClick(index) {
+    if (!gameActive || cells[index].innerText !== "") return;
+
+    cells[index].innerText = currentPlayer;
+    if (checkWinner()) {
+        statusText.innerText = "Player " + currentPlayer + " Wins! 🎉";
+        gameActive = false;
+        return;
+    }
+
+    if (cells.every(cell => cell.innerText !== "")) {
+        statusText.innerText = "Match Draw 🤝";
+        gameActive = false;
+        return;
+    }
+
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+    statusText.innerText = "Player " + currentPlayer + " Turn";
+}
+
+function checkWinner() {
+    const winPatterns = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+    ];
+
+    return winPatterns.some(pattern => {
+        return pattern.every(index => 
+            cells[index].innerText === currentPlayer
+        );
+    });
+}
+
+function restartGame() {
+    cells.forEach(cell => cell.innerText = "");
+    currentPlayer = "X";
+    gameActive = true;
+    statusText.innerText = "Player X Turn";
+}
+</script>
+
+</body>
+</html>
